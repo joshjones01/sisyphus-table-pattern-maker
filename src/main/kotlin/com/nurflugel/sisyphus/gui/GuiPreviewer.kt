@@ -34,14 +34,24 @@ class GuiPreviewer {
   private var guiPanel = JPanel()
 
   companion object {
-    // run this to display an existing .thr track
+    /** Open a window and draw the track. Press any key to exit. */
     @JvmStatic
     fun main(args: Array<String>) {
-      val filePath = if (args.isNotEmpty() && args.first().startsWith("thrFile=")) args.last().substringAfter("thrFile=")
-      else "/Users/douglas_bullard/Downloads/Sisyphus Tracks/crsolomon/1551055361-sun-moon.thr"
+      val filePath = when {
+        args.isEmpty() -> {
+          System.err.println("Usage: GuiPreviewer <track.thr>")
+          System.err.println("  Optional legacy form: thrFile=/path/to/track.thr")
+          kotlin.system.exitProcess(1)
+        }
+        args[0].startsWith("thrFile=") -> args[0].substringAfter("thrFile=")
+        else -> args[0]
+      }
+      val file = File(filePath)
+      require(file.isFile) { "Not a file: $filePath" }
       println("filePath = $filePath")
-      val lines = FileUtils.readLines(File(filePath), "UTF-8")
+      val lines = FileUtils.readLines(file, Charsets.UTF_8).toMutableList()
       val plotterGui = GuiPreviewer()
+      plotterGui.initialize()
       plotterGui.showPreview(filePath, lines, false)
     }
   }

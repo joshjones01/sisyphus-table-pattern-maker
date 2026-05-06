@@ -7,14 +7,23 @@
  */
 
 plugins {
-    // Apply the org.jetbrains.kotlin.jvm Plugin to add support for Kotlin.
-    id("org.jetbrains.kotlin.jvm") version "1.5.0"
-
-    // Apply the application plugin to add support for building a CLI application in Java.
+    id("org.jetbrains.kotlin.jvm") version "2.1.10"
     application
+    id("com.github.ben-manes.versions") version "0.53.0"
+    id("com.dorongold.task-tree") version "2.1.1"
+}
 
-    id("com.github.ben-manes.versions") version "0.39.0"
-    id("com.dorongold.task-tree") version "2.1.0"
+java {
+    sourceCompatibility = JavaVersion.VERSION_23
+    targetCompatibility = JavaVersion.VERSION_23
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.release.set(23)
+}
+
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_23)
 }
 
 repositories {
@@ -45,6 +54,20 @@ application {
     mainClass.set("com.nurflugel.sisyphus.sunbursts.ClockworkWigglerGenerator")
     group = "com.nurflugel"
     version = "0.0.1-SNAPSHOT"
+}
+
+tasks.register<JavaExec>("svgToThr") {
+    group = "application"
+    description = "Convert SVG <path> geometry to a .thr file (pass: --args='in.svg out.thr [--steps 24]')"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.nurflugel.sisyphus.vector.SvgToThr")
+}
+
+tasks.register<JavaExec>("previewThr") {
+    group = "application"
+    description = "Open a Swing window to preview a .thr track (--args='path/to/file.thr')"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.nurflugel.sisyphus.gui.GuiPreviewer")
 }
 
 //tasks.withType<Test> {
