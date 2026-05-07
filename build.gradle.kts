@@ -70,6 +70,13 @@ tasks.register<JavaExec>("previewThr") {
     mainClass.set("com.nurflugel.sisyphus.gui.GuiPreviewer")
 }
 
+tasks.register<JavaExec>("coffeeSpirograph") {
+    group = "application"
+    description = "Write tracks4/coffee_spirograph.thr (spirograph + coffee bean + steam)"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("com.nurflugel.sisyphus.designs.CoffeeSpirographGenerator")
+}
+
 //tasks.withType<Test> {
 //    useJUnitPlatform()
 //}
